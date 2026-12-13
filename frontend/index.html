@@ -1,0 +1,1365 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toko Fake | Database Management</title>
+
+<style>
+:root {
+  --bg: #0b1120;
+  --sidebar: #111a2e;
+  --surface: #151f33;
+  --surface2: #1b2940;
+  --border: #29364d;
+  --text: #e5edf8;
+  --muted: #8fa1ba;
+  --blue: #38bdf8;
+  --blue2: #0284c7;
+  --green: #34d399;
+  --red: #fb7185;
+  --yellow: #fbbf24;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+}
+
+.hidden { display: none !important; }
+
+/* LOGIN */
+
+.login-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 20% 20%, #123453 0, transparent 35%),
+    radial-gradient(circle at 80% 80%, #172c4c 0, transparent 35%),
+    var(--bg);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 35px;
+  border: 1px solid var(--border);
+  background: rgba(21,31,51,.95);
+  border-radius: 18px;
+  box-shadow: 0 20px 70px #0005;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #07111e;
+  background: var(--blue);
+  font-size: 21px;
+}
+
+.login-card h1 {
+  font-size: 25px;
+  margin: 28px 0 8px;
+}
+
+.login-card p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.field label {
+  font-size: 13px;
+  color: #c2d0e3;
+}
+
+.field input, .field select,
+.toolbar input, .toolbar select,
+.form-control {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: #0d1729;
+  border: 1px solid var(--border);
+  color: var(--text);
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: var(--blue);
+}
+
+.primary-btn {
+  padding: 11px 16px;
+  background: var(--blue);
+  color: #06111e;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.primary-btn:hover { background: #7dd3fc; }
+
+.full-btn { width: 100%; }
+
+.secondary-btn {
+  padding: 10px 14px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.danger-btn {
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: #7f1d2d;
+  color: #fecdd3;
+}
+
+.small-btn {
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: #164e70;
+  color: #bae6fd;
+}
+
+.error-message {
+  color: var(--red);
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+/* APPLICATION */
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 245px;
+  flex-shrink: 0;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  padding: 22px 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar .brand {
+  padding: 0 9px 25px;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-label {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  padding: 24px 12px 9px;
+}
+
+.nav-btn {
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  border-radius: 8px;
+  color: #9fb0c7;
+  background: transparent;
+  margin: 2px 0;
+  font-size: 13px;
+}
+
+.nav-btn:hover, .nav-btn.active {
+  background: #1c3650;
+  color: var(--blue);
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.profile {
+  padding: 12px;
+  margin-bottom: 10px;
+  background: var(--surface);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.profile strong { display: block; font-size: 13px; }
+.profile small { color: var(--muted); font-size: 11px; }
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  height: 70px;
+  padding: 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: #0e1728;
+}
+
+.topbar h2 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.topbar small { color: var(--muted); }
+
+.content {
+  padding: 30px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+.page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.page-heading h1 {
+  font-size: 23px;
+  margin: 0 0 7px;
+}
+
+.page-heading p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+/* CARDS */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 22px;
+}
+
+.stat-card, .panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.stat-card { padding: 20px; }
+
+.stat-card span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 10px;
+}
+
+.stat-card small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.panel { padding: 20px; margin-bottom: 20px; }
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.panel-header h3 {
+  font-size: 15px;
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.toolbar input, .toolbar select {
+  width: auto;
+  min-width: 150px;
+}
+
+/* TABLE */
+
+.table-wrap {
+  overflow-x: auto;
+  width: 100%;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+th {
+  color: #93a6c0;
+  background: #101a2c;
+  font-weight: 700;
+}
+
+th, td {
+  text-align: left;
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+td { color: #d4dfed; }
+
+tbody tr:hover { background: #1b2940; }
+
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  background: #26364d;
+  color: #cbd5e1;
+}
+
+.badge.paid, .badge.shipped {
+  background: #064e3b;
+  color: #6ee7b7;
+}
+
+.badge.pending {
+  background: #713f12;
+  color: #fde68a;
+}
+
+.badge.cancelled {
+  background: #7f1d2d;
+  color: #fecdd3;
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.form-grid .field { margin: 0; }
+
+.form-actions {
+  margin-top: 17px;
+  display: flex;
+  gap: 10px;
+}
+
+.notice {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  background: #10243a;
+  color: #bae6fd;
+  border-radius: 8px;
+  font-size: 12px;
+  margin-bottom: 18px;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px;
+}
+
+@media(max-width: 850px) {
+  .sidebar { width: 190px; }
+  .content { padding: 20px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media(max-width: 620px) {
+  .app { display: block; }
+  .sidebar {
+    width: 100%;
+    padding: 12px;
+  }
+  .sidebar .brand { padding-bottom: 12px; }
+  .nav-label, .sidebar-bottom { display: none; }
+  .nav-list {
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+    padding-top: 10px;
+  }
+  .nav-btn {
+    width: auto;
+    white-space: nowrap;
+    margin: 0;
+  }
+  .topbar { padding: 0 16px; }
+  .content { padding: 16px; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .page-heading { flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-icon">T</div>
+      <span>Toko Fake</span>
+    </div>
+
+    <h1>Selamat datang</h1>
+    <p>Masuk ke sistem manajemen database toko.</p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label>Email</label>
+        <input id="loginEmail" type="email" placeholder="Masukkan email" required>
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input id="loginPass" type="password" placeholder="Masukkan password" required>
+      </div>
+
+      <button class="primary-btn full-btn" type="submit">Masuk ke Dashboard</button>
+      <div id="loginError" class="error-message"></div>
+    </form>
+
+    <p style="margin:22px 0 0;font-size:11px">
+      Sistem Basis Data · Go + MySQL 8
+    </p>
+  </div>
+</section>
+
+<!-- APPLICATION -->
+<div id="app" class="app hidden">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">T</div>
+      <span>Toko Fake</span>
+    </div>
+
+    <div class="nav-list">
+      <div class="nav-label">MENU UTAMA</div>
+      <button class="nav-btn active" data-page="dashboard">▦ Dashboard</button>
+      <button class="nav-btn" data-page="transactions" data-roles="admin,operator">▤ Transaksi</button>
+      <button class="nav-btn" data-page="checkout" data-roles="admin,pelanggan">＋ Checkout</button>
+
+      <div class="nav-label">MANAJEMEN</div>
+      <button class="nav-btn" data-page="products">□ Produk</button>
+      <button class="nav-btn" data-page="users" data-roles="admin,operator">♙ Pengguna</button>
+
+      <div class="nav-label">ANALISIS</div>
+      <button class="nav-btn" data-page="reports" data-roles="admin,operator">▥ Laporan</button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="profile">
+        <strong id="profileName">Pengguna</strong>
+        <small id="profileRole">Role</small>
+      </div>
+      <button class="secondary-btn full-btn" id="logoutBtn">Keluar</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h2 id="topTitle">Dashboard</h2>
+      <small id="today"></small>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="page active">
+        <div class="page-heading">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Ringkasan sistem manajemen toko.</p>
+          </div>
+          <button class="secondary-btn" id="refreshDashboard">↻ Refresh</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Pengguna Aktif di Sistem</span>
+            <strong id="dashRole">-</strong>
+            <small>Role akun yang sedang login</small>
+          </div>
+          <div class="stat-card">
+            <span>Produk Teratas</span>
+            <strong id="dashProduct">-</strong>
+            <small>Berdasarkan jumlah unit terjual</small>
+          </div>
+          <div class="stat-card">
+            <span>Unit Terjual Produk Teratas</span>
+            <strong id="dashSales">-</strong>
+            <small>Data transaksi paid dan shipped</small>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>10 Produk Terlaris</h3>
+            <button class="small-btn" data-goto="reports">Lihat laporan</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Produk</th><th>Unit Terjual</th><th>Omzet</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardTop">
+                <tr><td colspan="4" class="empty">Belum ada data.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section id="page-products" class="page">
+        <div class="page-heading">
+          <div>
+            <h1>Manajemen Produk</h1>
+            <p>Kelola katalog dan persediaan produk.</p>
+          </div>
+        </div>
+
+        <div class="panel" id="productFormPanel">
+          <div class="panel-header"><h3>Tambah Produk</h3></div>
+          <form id="productForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Nama Produk</label>
+                <input id="pName" required>
+              </div>
+              <div class="field">
+                <label>Kategori</label>
+                <input id="pCat">
+              </div>
+              <div class="field">
+                <label>Harga (Rp)</label>
+                <input id="pPrice" type="number" min="0" required>
+              </div>
+              <div class="field">
+                <label>Stok</label>
+                <input id="pStock" type="number" min="0" required>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="primary-btn" type="submit">Simpan Produk</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3>Daftar Produk</h3></div>
+          <div class="toolbar">
+            <input id="productSearch" placeholder="Cari nama produk...">
+            <button class="secondary-btn" id="searchProductBtn">Cari</button>
+            <button class="secondary-btn" id="refreshProducts">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="productBody">
+                <tr><td colspan="6" class="empty">Login untuk melihat produk.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section id="page-users" class="page">
+        <div class="page-heading">
+          <div>
+            <h1>Manajemen Pengguna</h1>
+            <p>Kelola data akun dan role pengguna.</p>
+          </div>
+        </div>
+
+        <div class="panel" id="userFormPanel">
+          <div class="panel-header"><h3>Tambah Pengguna</h3></div>
+          <form id="userForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Nama</label>
+                <input id="uName" required>
+              </div>
+              <div class="field">
+                <label>Email</label>
+                <input id="uEmail" type="email" required>
+              </div>
+              <div class="field">
+                <label>Password</label>
+                <input id="uPass" type="password" required>
+              </div>
+              <div class="field">
+                <label>Role</label>
+                <select id="uRole">
+                  <option value="pelanggan">Pelanggan</option>
+                  <option value="operator">Operator</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Kota</label>
+                <input id="uCity" value="Surabaya">
+              </div>
+              <div class="field">
+                <label>Nomor Telepon</label>
+                <input id="uPhone">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="primary-btn" type="submit">Simpan Pengguna</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3>Daftar Pengguna</h3></div>
+          <div class="toolbar">
+            <button class="secondary-btn" id="refreshUsers">↻ Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Nama</th><th>Email</th><th>Role</th><th>Kota</th><th>Telepon</th><th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="userBody">
+                <tr><td colspan="7" class="empty">Belum ada data.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="color:var(--muted);font-size:11px">
+            Backend saat ini menampilkan maksimal 15 pengguna.
+          </p>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS -->
+      <section id="page-transactions" class="page">
+        <div class="page-heading">
+          <div>
+            <h1>Data Transaksi</h1>
+            <p>Pencarian dan pagination tabel transaksi.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <input id="trxUser" type="number" min="1" placeholder="Filter User ID">
+            <select id="trxStatus">
+              <option value="">Semua Status</option>
+              <option value="pending">Pending</option>
+              <option value="paid">Paid</option>
+              <option value="shipped">Shipped</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <button class="primary-btn" id="searchTrx">Cari Transaksi</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>User</th><th>Produk</th><th>Qty</th><th>Total</th><th>Status</th><th>Tanggal</th>
+                </tr>
+              </thead>
+              <tbody id="trxBody">
+                <tr><td colspan="7" class="empty">Belum ada data.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <button class="secondary-btn" id="prevPage">← Sebelumnya</button>
+            <span id="pageLabel">Halaman 1</span>
+            <button class="secondary-btn" id="nextPage">Selanjutnya →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHECKOUT -->
+      <section id="page-checkout" class="page">
+        <div class="page-heading">
+          <div>
+            <h1>Checkout</h1>
+            <p>Buat transaksi dan pembayaran dalam satu proses.</p>
+          </div>
+        </div>
+
+        <div class="notice">
+          Proses checkout akan mengurangi stok produk, membuat transaksi,
+          dan menyimpan pembayaran dalam satu database transaction.
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3>Form Checkout</h3></div>
+          <form id="checkoutForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>User ID</label>
+                <input id="coUser" type="number" min="1" required>
+              </div>
+              <div class="field">
+                <label>Product ID</label>
+                <input id="coProd" type="number" min="1" required>
+              </div>
+              <div class="field">
+                <label>Jumlah</label>
+                <input id="coQty" type="number" min="1" max="100" value="1" required>
+              </div>
+              <div class="field">
+                <label>Metode Pembayaran</label>
+                <select id="coMethod">
+                  <option value="qris">QRIS</option>
+                  <option value="transfer_bank">Transfer Bank</option>
+                  <option value="e_wallet">E-Wallet</option>
+                  <option value="virtual_account">Virtual Account</option>
+                  <option value="kartu_kredit">Kartu Kredit</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="primary-btn" type="submit">Proses Checkout</button>
+            </div>
+          </form>
+          <div id="checkoutResult" style="margin-top:18px"></div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="page-reports" class="page">
+        <div class="page-heading">
+          <div>
+            <h1>Laporan Penjualan</h1>
+            <p>Agregasi transaksi dan produk terlaris.</p>
+          </div>
+          <button class="secondary-btn" id="refreshReports">↻ Refresh</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3>Top 10 Produk Terlaris</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ranking</th><th>ID Produk</th><th>Nama Produk</th><th>Unit Terjual</th><th>Omzet</th>
+                </tr>
+              </thead>
+              <tbody id="reportBody">
+                <tr><td colspan="5" class="empty">Belum ada laporan.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let token = "";
+let currentUser = null;
+let currentPage = 1;
+
+const titles = {
+  dashboard: "Dashboard",
+  products: "Manajemen Produk",
+  users: "Manajemen Pengguna",
+  transactions: "Data Transaksi",
+  checkout: "Checkout",
+  reports: "Laporan Penjualan"
+};
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function money(value) {
+  return "Rp " + Number(value || 0).toLocaleString("id-ID");
+}
+
+function formatDate(value) {
+  if (!value) return "-";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? escapeHTML(value)
+    : date.toLocaleString("id-ID");
+}
+
+function canAccess(roles) {
+  return roles.includes(currentUser?.role);
+}
+
+// API helper: semua endpoint terlindungi menggunakan Bearer token.
+async function api(url, options = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...(options.headers || {})
+  };
+
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const response = await fetch(url, {
+    ...options,
+    headers
+  });
+
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("Respons server tidak valid.");
+  }
+
+  if (response.status === 401) {
+    logout();
+    throw new Error("Sesi berakhir. Silakan login kembali.");
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || "Permintaan gagal.");
+  }
+
+  return data;
+}
+
+// LOGIN
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("loginError").textContent = "";
+
+  try {
+    const data = await api("/api/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email: $("loginEmail").value.trim(),
+        password: $("loginPass").value
+      })
+    });
+
+    token = data.token;
+    currentUser = data.user;
+
+    $("loginScreen").classList.add("hidden");
+    $("app").classList.remove("hidden");
+
+    $("profileName").textContent = currentUser.name;
+    $("profileRole").textContent = currentUser.role.toUpperCase();
+
+    $("coUser").value = currentUser.user_id;
+
+    updateNavigation();
+    showPage("dashboard");
+    await loadDashboard();
+  } catch (error) {
+    $("loginError").textContent = error.message;
+  }
+});
+
+function logout() {
+  token = "";
+  currentUser = null;
+  $("app").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("loginPass").value = "";
+  $("loginError").textContent = "";
+}
+
+$("logoutBtn").addEventListener("click", logout);
+
+// NAVIGATION
+function updateNavigation() {
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    const roles = button.dataset.roles;
+
+    button.classList.toggle(
+      "hidden",
+      !!roles && !roles.split(",").includes(currentUser.role)
+    );
+  });
+}
+
+function showPage(name) {
+  const button = document.querySelector(
+    `.nav-btn[data-page="${name}"]`
+  );
+
+  if (button?.classList.contains("hidden")) return;
+
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(nav => {
+    nav.classList.remove("active");
+  });
+
+  $(`page-${name}`).classList.add("active");
+  button?.classList.add("active");
+  $("topTitle").textContent = titles[name];
+
+  if (name === "dashboard") loadDashboard();
+  if (name === "products") loadProducts();
+  if (name === "users") loadUsers();
+  if (name === "transactions") loadTransactions(1);
+  if (name === "reports") loadReports();
+}
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
+});
+
+document.querySelectorAll("[data-goto]").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.goto));
+});
+
+// DASHBOARD
+async function loadDashboard() {
+  if (!token) return;
+
+  $("dashRole").textContent = currentUser.role;
+
+  if (!canAccess(["admin", "operator"])) {
+    $("dashProduct").textContent = "Terbatas";
+    $("dashSales").textContent = "-";
+    $("dashboardTop").innerHTML =
+      '<tr><td colspan="4" class="empty">Laporan tersedia untuk admin dan operator.</td></tr>';
+    return;
+  }
+
+  try {
+    const data = await api("/api/reports");
+    const list = data.top_10_products || [];
+
+    $("dashProduct").textContent =
+      list.length ? list[0].product_name : "-";
+
+    $("dashSales").textContent =
+      list.length ? Number(list[0].total_terjual).toLocaleString("id-ID") : "0";
+
+    $("dashboardTop").innerHTML = list.length
+      ? list.map(item => `
+        <tr>
+          <td>${item.product_id}</td>
+          <td>${escapeHTML(item.product_name)}</td>
+          <td>${Number(item.total_terjual).toLocaleString("id-ID")}</td>
+          <td>${money(item.omzet)}</td>
+        </tr>
+      `).join("")
+      : '<tr><td colspan="4" class="empty">Belum ada transaksi penjualan.</td></tr>';
+  } catch (error) {
+    $("dashboardTop").innerHTML =
+      `<tr><td colspan="4" class="empty">${escapeHTML(error.message)}</td></tr>`;
+  }
+}
+
+$("refreshDashboard").addEventListener("click", loadDashboard);
+
+// PRODUCTS
+async function loadProducts() {
+  if (!token) return;
+
+  const query = $("productSearch").value.trim();
+
+  try {
+    const list = await api(
+      `/api/products?q=${encodeURIComponent(query)}`
+    );
+
+    $("productBody").innerHTML = list.length
+      ? list.map(p => `
+        <tr>
+          <td>${p.product_id}</td>
+          <td>${escapeHTML(p.product_name)}</td>
+          <td>${escapeHTML(p.category)}</td>
+          <td>${money(p.price)}</td>
+          <td>${p.stock}</td>
+          <td>${renderProductActions(p)}</td>
+        </tr>
+      `).join("")
+      : '<tr><td colspan="6" class="empty">Produk tidak ditemukan.</td></tr>';
+  } catch (error) {
+    $("productBody").innerHTML =
+      `<tr><td colspan="6" class="empty">${escapeHTML(error.message)}</td></tr>`;
+  }
+
+  $("productFormPanel").classList.toggle(
+    "hidden",
+    !canAccess(["admin", "operator"])
+  );
+}
+
+function renderProductActions(product) {
+  let actions = "";
+
+  if (canAccess(["admin", "operator"])) {
+    actions += `<button class="small-btn" data-action="edit-product" data-id="${product.product_id}" data-price="${product.price}" data-stock="${product.stock}">Edit</button> `;
+  }
+
+  if (canAccess(["admin"])) {
+    actions += `<button class="danger-btn" data-action="delete-product" data-id="${product.product_id}">Hapus</button>`;
+  }
+
+  return actions || "-";
+}
+
+$("productBody").addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const id = Number(button.dataset.id);
+
+  if (button.dataset.action === "delete-product") {
+    if (!confirm("Hapus produk ini?")) return;
+
+    try {
+      await api(`/api/products/${id}`, { method: "DELETE" });
+      await loadProducts();
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  if (button.dataset.action === "edit-product") {
+    const price = prompt("Harga baru:", button.dataset.price);
+    if (price === null) return;
+
+    const stock = prompt("Stok baru:", button.dataset.stock);
+    if (stock === null) return;
+
+    if (!Number.isInteger(Number(price)) ||
+        !Number.isInteger(Number(stock)) ||
+        Number(price) < 0 || Number(stock) < 0) {
+      alert("Harga dan stok harus berupa angka tidak negatif.");
+      return;
+    }
+
+    try {
+      await api(`/api/products/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          price: Number(price),
+          stock: Number(stock)
+        })
+      });
+      await loadProducts();
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+});
+
+$("productForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  try {
+    await api("/api/products", {
+      method: "POST",
+      body: JSON.stringify({
+        product_name: $("pName").value.trim(),
+        category: $("pCat").value.trim(),
+        brand: "Umum",
+        price: Number($("pPrice").value),
+        stock: Number($("pStock").value),
+        rating: 4.5
+      })
+    });
+
+    event.target.reset();
+    await loadProducts();
+    alert("Produk berhasil ditambahkan.");
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+$("searchProductBtn").addEventListener("click", loadProducts);
+$("refreshProducts").addEventListener("click", loadProducts);
+
+$("productSearch").addEventListener("keydown", event => {
+  if (event.key === "Enter") loadProducts();
+});
+
+// USERS
+async function loadUsers() {
+  if (!token) return;
+
+  try {
+    const list = await api("/api/users");
+
+    $("userBody").innerHTML = list.length
+      ? list.map(u => `
+        <tr>
+          <td>${u.user_id}</td>
+          <td>${escapeHTML(u.name)}</td>
+          <td>${escapeHTML(u.email)}</td>
+          <td><span class="badge">${escapeHTML(u.role)}</span></td>
+          <td>${escapeHTML(u.city)}</td>
+          <td>${escapeHTML(u.phone)}</td>
+          <td>${canAccess(["admin"])
+            ? `<button class="danger-btn" data-delete-user="${u.user_id}">Hapus</button>`
+            : "-"}</td>
+        </tr>
+      `).join("")
+      : '<tr><td colspan="7" class="empty">Belum ada pengguna.</td></tr>';
+  } catch (error) {
+    $("userBody").innerHTML =
+      `<tr><td colspan="7" class="empty">${escapeHTML(error.message)}</td></tr>`;
+  }
+
+  $("userFormPanel").classList.toggle(
+    "hidden",
+    !canAccess(["admin"])
+  );
+}
+
+$("userBody").addEventListener("click", async event => {
+  const button = event.target.closest("[data-delete-user]");
+  if (!button) return;
+
+  const id = Number(button.dataset.deleteUser);
+
+  if (!confirm("Hapus pengguna ini? Pengguna yang memiliki transaksi tidak bisa dihapus.")) return;
+
+  try {
+    await api(`/api/users/${id}`, { method: "DELETE" });
+    await loadUsers();
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+$("userForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  try {
+    await api("/api/users", {
+      method: "POST",
+      body: JSON.stringify({
+        name: $("uName").value.trim(),
+        email: $("uEmail").value.trim(),
+        password: $("uPass").value,
+        role: $("uRole").value,
+        city: $("uCity").value.trim(),
+        phone: $("uPhone").value.trim()
+      })
+    });
+
+    event.target.reset();
+    $("uCity").value = "Surabaya";
+    await loadUsers();
+    alert("Pengguna berhasil ditambahkan.");
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+$("refreshUsers").addEventListener("click", loadUsers);
+
+// TRANSACTIONS
+async function loadTransactions(page) {
+  if (!token || page < 1) return;
+
+  currentPage = page;
+
+  const params = new URLSearchParams({
+    page: String(page),
+    status: $("trxStatus").value,
+    user_id: $("trxUser").value
+  });
+
+  try {
+    const result = await api(`/api/transactions?${params}`);
+    const list = result.data || [];
+
+    $("trxBody").innerHTML = list.length
+      ? list.map(t => `
+        <tr>
+          <td>${t.transaction_id}</td>
+          <td>${escapeHTML(t.user_name)}</td>
+          <td>${escapeHTML(t.product_name)}</td>
+          <td>${t.quantity}</td>
+          <td>${money(t.total_price)}</td>
+          <td><span class="badge ${t.status}">${escapeHTML(t.status)}</span></td>
+          <td>${formatDate(t.transaction_date)}</td>
+        </tr>
+      `).join("")
+      : '<tr><td colspan="7" class="empty">Tidak ada transaksi pada halaman ini.</td></tr>';
+
+    $("pageLabel").textContent = `Halaman ${page}`;
+    $("prevPage").disabled = page <= 1;
+    $("nextPage").disabled = list.length < result.limit;
+  } catch (error) {
+    $("trxBody").innerHTML =
+      `<tr><td colspan="7" class="empty">${escapeHTML(error.message)}</td></tr>`;
+  }
+}
+
+$("searchTrx").addEventListener("click", () => loadTransactions(1));
+$("prevPage").addEventListener("click", () => loadTransactions(currentPage - 1));
+$("nextPage").addEventListener("click", () => loadTransactions(currentPage + 1));
+
+// CHECKOUT
+$("checkoutForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!confirm("Lanjutkan proses checkout?")) return;
+
+  try {
+    const result = await api("/api/checkout", {
+      method: "POST",
+      body: JSON.stringify({
+        user_id: Number($("coUser").value),
+        product_id: Number($("coProd").value),
+        quantity: Number($("coQty").value),
+        payment_method: $("coMethod").value
+      })
+    });
+
+    $("checkoutResult").innerHTML = `
+      <div class="notice">
+        Checkout berhasil!<br>
+        ID Transaksi: #${result.transaction_id}<br>
+        Total Pembayaran: <strong>${money(result.total_price)}</strong>
+      </div>
+    `;
+
+    $("coQty").value = 1;
+    await loadProducts();
+
+    if (canAccess(["admin", "operator"])) {
+      await loadTransactions(1);
+    }
+  } catch (error) {
+    $("checkoutResult").innerHTML =
+      `<div class="error-message">${escapeHTML(error.message)}</div>`;
+  }
+});
+
+// REPORTS
+async function loadReports() {
+  if (!token) return;
+
+  try {
+    const data = await api("/api/reports");
+    const list = data.top_10_products || [];
+
+    $("reportBody").innerHTML = list.length
+      ? list.map((item, index) => `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${item.product_id}</td>
+          <td>${escapeHTML(item.product_name)}</td>
+          <td>${Number(item.total_terjual).toLocaleString("id-ID")}</td>
+          <td>${money(item.omzet)}</td>
+        </tr>
+      `).join("")
+      : '<tr><td colspan="5" class="empty">Belum ada data laporan.</td></tr>';
+  } catch (error) {
+    $("reportBody").innerHTML =
+      `<tr><td colspan="5" class="empty">${escapeHTML(error.message)}</td></tr>`;
+  }
+}
+
+$("refreshReports").addEventListener("click", loadReports);
+
+// DATE
+$("today").textContent = new Date().toLocaleDateString("id-ID", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric"
+});
+</script>
+</body>
+</html>
