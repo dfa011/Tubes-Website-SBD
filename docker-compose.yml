@@ -1,0 +1,35 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_toko_fake
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:-Pare123}
+      MYSQL_DATABASE: ${DB_NAME:-toko_fake}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    command: --log-bin=mysql-bin --binlog-format=ROW --server-id=1
+
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: go_toko_fake
+    depends_on:
+      - mysql
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-root}
+      DB_PASS: ${DB_PASS:-Pare123}
+      DB_NAME: ${DB_NAME:-toko_fake}
+      AES_SECRET_KEY: ${AES_SECRET_KEY:-KunciRahasiaTokoFake2026!}
+      APP_PORT: 8080
+
+volumes:
+  mysql_data:
