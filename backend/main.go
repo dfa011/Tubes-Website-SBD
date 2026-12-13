@@ -1,4 +1,3 @@
-
 package main
 
 import (
@@ -18,12 +17,14 @@ import (
 	"time"
 
 	_ "github.com/go-sql-driver/mysql"
+	"github.com/joho/godotenv"
 	"golang.org/x/crypto/bcrypt"
 	"golang.org/x/crypto/pbkdf2"
 )
 
 var (
 	db       *sql.DB
+	aesKey   string
 	sessions = map[string]Session{}
 	mu       sync.RWMutex
 )
@@ -57,10 +58,17 @@ func validRole(role string) bool {
 	return role == "admin" || role == "operator" || role == "pelanggan"
 }
 
-// Mendukung bcrypt dan PBKDF2 dari generator Python.
+func maskPhone(phone string) string {
+	if phone == "" {
+		return ""
+	}
+	if len(phone) <= 6 {
+		return "****"
+	}
+	return phone[:4] + strings.Repeat("*", len(phone)-7) + phone[len(phone)-3:]
+}
 
 func verifyPassword(encoded, password string) bool {
-	// Dukungan bcrypt untuk user yang dibuat dari aplikasi.
 	if strings.HasPrefix(encoded, "$2a$") ||
 		strings.HasPrefix(encoded, "$2b$") ||
 		strings.HasPrefix(encoded, "$2y$") {
@@ -70,8 +78,6 @@ func verifyPassword(encoded, password string) bool {
 		) == nil
 	}
 
-	// Format PBKDF2 dari Python:
-	// pbkdf2_sha256$120000$salt$hash
 	parts := strings.Split(encoded, "$")
 	if len(parts) != 4 || parts[0] != "pbkdf2_sha256" {
 		return false
@@ -83,7 +89,6 @@ func verifyPassword(encoded, password string) bool {
 	}
 
 	salt := []byte(parts[2])
-
 	expected, err := hex.DecodeString(parts[3])
 	if err != nil {
 		return false
@@ -99,7 +104,6 @@ func verifyPassword(encoded, password string) bool {
 
 	return subtle.ConstantTimeCompare(actual, expected) == 1
 }
-
 
 func createSession(userID int, role string) (string, error) {
 	token := make([]byte, 32)
@@ -174,10 +178,20 @@ func auth(roles ...string) func(http.Handler) http.Handler {
 }
 
 func main() {
+	_ = godotenv.Load()
+
+	dbUser := getEnv("DB_USER", "root")
+	dbPass := os.Getenv("DB_PASS")
+	aesKey = os.Getenv("AES_SECRET_KEY")
+
+	if dbPass == "" || aesKey == "" {
+		log.Fatal("DB_PASS dan AES_SECRET_KEY wajib diatur di environment variable / file .env")
+	}
+
 	dsn := fmt.Sprintf(
 		"%s:%s@tcp(%s:%s)/%s?parseTime=true&charset=utf8mb4",
-		getEnv("DB_USER", "root"),
-		getEnv("DB_PASS", "Pare123"),
+		dbUser,
+		dbPass,
 		getEnv("DB_HOST", "127.0.0.1"),
 		getEnv("DB_PORT", "3306"),
 		getEnv("DB_NAME", "toko_fake"),
@@ -282,10 +296,12 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleListUsers(w http.ResponseWriter, r *http.Request) {
+	session, _ := getSession(r)
+
 	rows, err := db.Query(`
 		SELECT user_id, name, email, role, city,
-		       COALESCE(CAST(phone AS CHAR), '') AS phone
-		FROM users ORDER BY user_id DESC LIMIT 15`)
+		       COALESCE(CAST(AES_DECRYPT(phone, ?) AS CHAR), '') AS phone_plain
+		FROM users ORDER BY user_id DESC LIMIT 15`, aesKey)
 	if err != nil {
 		jsonResponse(w, http.StatusInternalServerError, map[string]string{"error": "Gagal mengambil data"})
 		return
@@ -303,9 +319,14 @@ func handleListUsers(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		displayPhone := phone.String
+		if session.Role != "admin" {
+			displayPhone = maskPhone(displayPhone)
+		}
+
 		list = append(list, map[string]any{
 			"user_id": id, "name": name, "email": email,
-			"role": role, "city": city.String, "phone": phone.String,
+			"role": role, "city": city.String, "phone": displayPhone,
 		})
 	}
 
@@ -344,8 +365,8 @@ func handleCreateUser(w http.ResponseWriter, r *http.Request) {
 
 	res, err := db.Exec(`
 		INSERT INTO users (name, email, password_hash, role, city, phone)
-		VALUES (?, ?, ?, ?, ?, ?)`,
-		req.Name, req.Email, string(hash), req.Role, req.City, []byte(req.Phone))
+		VALUES (?, ?, ?, ?, ?, AES_ENCRYPT(?, ?))`,
+		req.Name, req.Email, string(hash), req.Role, req.City, req.Phone, aesKey)
 	if err != nil {
 		jsonResponse(w, http.StatusBadRequest, map[string]string{"error": "Gagal menambahkan user"})
 		return
@@ -450,12 +471,12 @@ func handleListProducts(w http.ResponseWriter, r *http.Request) {
 
 func handleCreateProduct(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Name string `json:"product_name"`
-		Category string `json:"category"`
-		Brand string `json:"brand"`
-		Price int `json:"price"`
-		Stock int `json:"stock"`
-		Rating float64 `json:"rating"`
+		Name     string  `json:"product_name"`
+		Category string  `json:"category"`
+		Brand    string  `json:"brand"`
+		Price    int     `json:"price"`
+		Stock    int     `json:"stock"`
+		Rating   float64 `json:"rating"`
 	}
 
 	if decodeJSON(r, &req) != nil || req.Name == "" ||
@@ -613,9 +634,9 @@ func handleSearchTransactions(w http.ResponseWriter, r *http.Request) {
 
 func handleCheckout(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		UserID int `json:"user_id"`
-		ProductID int `json:"product_id"`
-		Quantity int `json:"quantity"`
+		UserID        int    `json:"user_id"`
+		ProductID     int    `json:"product_id"`
+		Quantity      int    `json:"quantity"`
 		PaymentMethod string `json:"payment_method"`
 	}
 
@@ -705,9 +726,9 @@ func handleCheckout(w http.ResponseWriter, r *http.Request) {
 	}
 
 	jsonResponse(w, http.StatusCreated, map[string]any{
-		"message": "Checkout berhasil",
+		"message":        "Checkout berhasil",
 		"transaction_id": trxID,
-		"total_price": total,
+		"total_price":    total,
 	})
 }
 
