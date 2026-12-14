@@ -230,7 +230,7 @@ func main() {
 
 	mux.Handle("GET /api/transactions", auth("admin", "operator")(http.HandlerFunc(handleSearchTransactions)))
 	mux.Handle("POST /api/checkout", auth("admin", "pelanggan")(http.HandlerFunc(handleCheckout)))
-	mux.Handle("GET /api/reports", auth("admin", "operator")(http.HandlerFunc(handleLaporan)))
+	mux.Handle("GET /api/reports", auth("admin", "operator")(http.HandlerFunc(handleReports)))
 
 	mux.Handle("/", http.FileServer(http.Dir("../frontend")))
 
